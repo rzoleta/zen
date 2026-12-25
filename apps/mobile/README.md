@@ -47,3 +47,16 @@ pnpm extract:kaishi -- /path/to/kaishi.apkg --output apps/mobile/src/assets/deck
 
 The upstream repository does not include a license file. Confirm redistribution
 permission before publishing a build that contains these assets.
+
+## Kanji meanings
+
+The bundled [kanji meanings](src/assets/kanji-meanings.json) are an extract of
+[KANJIDIC2](https://www.edrdg.org/dokuwiki/doku.php?id=wiki_index.php_kanjidic_project),
+© James William Breen and the Electronic Dictionary Research and Development Group.
+The extract keeps the English meanings for characters in the deck's headwords
+and joins them in dictionary order. It is distributed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+See the [EDRDG license](https://www.edrdg.org/edrdg/licence.html).
+
+Run `pnpm extract:kanji` from the repository root before each release and after
+updating the deck. Commit the refreshed JSON with the app. Lookups work offline.

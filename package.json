@@ -4,6 +4,7 @@
   "packageManager": "pnpm@10.14.0",
   "scripts": {
     "extract:kaishi": "tsx scripts/extract-kaishi.ts",
+    "extract:kanji": "tsx scripts/extract-kanji.ts",
     "dev": "pnpm --filter @zen/mobile start",
     "ios": "pnpm --filter @zen/mobile ios",
     "lint": "pnpm --filter @zen/mobile lint",
@@ -14,6 +15,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@xmldom/xmldom": "0.9.12",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   }
