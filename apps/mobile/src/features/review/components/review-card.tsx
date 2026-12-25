@@ -2,7 +2,7 @@ import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { BackHandler, Pressable, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   interpolate,
@@ -28,6 +28,7 @@ import {
   GradeActions,
 } from "@/features/review/components/grade-actions";
 import {
+  type KanjiSelection,
   ReviewWord,
   wordTextStyle,
 } from "@/features/review/components/review-word";
@@ -69,6 +70,7 @@ export function ReviewCard({
   onFlip,
 }: ReviewCardProps) {
   const [revealed, setRevealed] = useState(false);
+  const [kanji, setKanji] = useState<KanjiSelection | null>(null);
   const [swipeIntent, setSwipeIntent] = useState<BinaryGrade | null>(null);
   const theme = useTheme();
   const rotation = useSharedValue(0);
@@ -84,6 +86,17 @@ export function ReviewCard({
   const wordPlayer = useAudioPlayer(wordSource);
   const sentencePlayer = useAudioPlayer(sentenceSource);
   const [sentenceQueued, setSentenceQueued] = useState(false);
+  useEffect(() => {
+    if (!kanji) return;
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        setKanji(null);
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [kanji]);
   const playWord = () => {
     void wordPlayer.seekTo(0);
     wordPlayer.play();
@@ -272,7 +285,10 @@ export function ReviewCard({
     opacity: interpolate(rotation.value, [89, 90], [0, 1]),
   }));
   return (
-    <View className="w-full max-w-xl flex-1 gap-3.5 self-center">
+    <View
+      className="w-full max-w-xl flex-1 gap-3.5 self-center"
+      onTouchStart={() => setKanji(null)}
+    >
       <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
         <Animated.View className="flex-1">
           <Animated.View
@@ -306,7 +322,12 @@ export function ReviewCard({
           >
             {back !== "sentence" ? (
               <View className="flex-1 items-center justify-center gap-2">
-                <ReviewWord text={word.wordFurigana} font={font} />
+                <ReviewWord
+                  text={word.wordFurigana}
+                  font={font}
+                  selection={kanji}
+                  onSelect={setKanji}
+                />
                 <Text muted className="text-center text-2xl">
                   {word.meaning}
                 </Text>
