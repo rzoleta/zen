@@ -53,10 +53,13 @@ permission before publishing a build that contains these assets.
 The bundled [kanji meanings](src/assets/kanji-meanings.json) are an extract of
 [KANJIDIC2](https://www.edrdg.org/dokuwiki/doku.php?id=wiki_index.php_kanjidic_project),
 © James William Breen and the Electronic Dictionary Research and Development Group.
-The extract keeps the English meanings for characters in the deck's headwords
-and joins them in dictionary order. It is distributed under
+Each kanji in the deck's headwords has one hand-picked English meaning, with a
+second only when it gives a distinct, useful association. The extract is distributed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 See the [EDRDG license](https://www.edrdg.org/edrdg/licence.html).
 
 Run `pnpm extract:kanji` from the repository root before each release and after
-updating the deck. Commit the refreshed JSON with the app. Lookups work offline.
+updating the deck. The script preserves the selections and lists dictionary
+options for new or changed entries that need review. Pick one or two exact
+meanings in `src/assets/kanji-meanings.json`, separated by a comma and a space,
+then rerun the script. Commit the refreshed JSON with the app. Lookups work offline.
