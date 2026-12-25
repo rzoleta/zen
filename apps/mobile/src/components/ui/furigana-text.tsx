@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   StyleSheet,
   Text as NativeText,
@@ -29,6 +29,11 @@ interface FuriganaTextProps extends Omit<ViewProps, "children"> {
   align?: "left" | "center";
   style?: StyleProp<ViewStyle>;
   baseStyle?: StyleProp<TextStyle>;
+  renderBase?: (
+    text: string,
+    start: number,
+    style: StyleProp<TextStyle>,
+  ) => ReactNode;
   highlightRange?: { start: number; length: number };
   /** Allow long ruby groups to wrap inside a narrow detail sheet. */
   maxSegmentWidth?: number;
@@ -45,6 +50,7 @@ export function FuriganaText({
   align = "left",
   style,
   baseStyle,
+  renderBase,
   highlightRange,
   maxSegmentWidth,
   accessibilityLabel,
@@ -64,8 +70,10 @@ export function FuriganaText({
   return (
     <View
       {...props}
-      accessible
-      accessibilityLabel={accessibilityLabel ?? plainText}
+      accessible={!renderBase}
+      accessibilityLabel={
+        accessibilityLabel ?? (renderBase ? undefined : plainText)
+      }
       style={[
         styles.container,
         align === "center" ? styles.center : styles.left,
@@ -86,6 +94,7 @@ export function FuriganaText({
                 key={`${segmentIndex}-${segment.text}`}
                 segment={segment}
                 baseStyle={[baseTextStyle, baseStyle]}
+                renderBase={renderBase}
                 highlightRange={highlightRange}
                 maxWidth={maxSegmentWidth}
                 furiganaStyle={{
@@ -98,6 +107,8 @@ export function FuriganaText({
             ))}
           </View>
         ))
+      ) : renderBase ? (
+        renderBase(plainText, 0, [baseTextStyle, baseStyle])
       ) : (
         <JapaneseText
           accessible={false}
@@ -122,12 +133,14 @@ export function FuriganaText({
 function RubySegment({
   segment,
   baseStyle,
+  renderBase,
   furiganaStyle,
   highlightRange,
   maxWidth,
 }: {
   segment: FuriganaSegment & { start: number };
   baseStyle: StyleProp<TextStyle>;
+  renderBase?: FuriganaTextProps["renderBase"];
   furiganaStyle: StyleProp<TextStyle>;
   highlightRange?: FuriganaTextProps["highlightRange"];
   maxWidth?: number;
@@ -137,13 +150,17 @@ function RubySegment({
       <JapaneseText accessible={false} style={[furiganaStyle, { maxWidth }]}>
         {segment.reading ?? "\u00a0"}
       </JapaneseText>
-      <JapaneseText accessible={false} style={[baseStyle, { maxWidth }]}>
-        <HighlightedBaseText
-          text={segment.text}
-          start={segment.start}
-          highlightRange={highlightRange}
-        />
-      </JapaneseText>
+      {renderBase ? (
+        renderBase(segment.text, segment.start, baseStyle)
+      ) : (
+        <JapaneseText accessible={false} style={[baseStyle, { maxWidth }]}>
+          <HighlightedBaseText
+            text={segment.text}
+            start={segment.start}
+            highlightRange={highlightRange}
+          />
+        </JapaneseText>
+      )}
     </View>
   );
 }

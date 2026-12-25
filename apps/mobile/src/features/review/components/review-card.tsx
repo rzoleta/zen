@@ -27,6 +27,10 @@ import {
   gradeAppearance,
   GradeActions,
 } from "@/features/review/components/grade-actions";
+import {
+  ReviewWord,
+  wordTextStyle,
+} from "@/features/review/components/review-word";
 import type { CardContent, JapaneseFont } from "@/hooks/use-settings";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -46,7 +50,6 @@ interface ReviewCardProps {
 
 const faceClassName =
   "absolute inset-0 rounded-3xl border border-border bg-card p-7";
-const wordTextStyle = { fontSize: 60, lineHeight: 80 };
 const sentenceTextStyle = { fontSize: 28, lineHeight: 44 };
 const swipeIntentThreshold = 20;
 const gradingThreshold = 85;
@@ -303,13 +306,7 @@ export function ReviewCard({
           >
             {back !== "sentence" ? (
               <View className="flex-1 items-center justify-center gap-2">
-                <FuriganaText
-                  text={word.wordFurigana}
-                  font={font}
-                  fontSize={wordTextStyle.fontSize}
-                  lineHeight={wordTextStyle.lineHeight}
-                  align="center"
-                />
+                <ReviewWord text={word.wordFurigana} font={font} />
                 <Text muted className="text-center text-2xl">
                   {word.meaning}
                 </Text>

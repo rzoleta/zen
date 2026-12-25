@@ -19,6 +19,9 @@ const cardContentOptions: { value: CardContent; label: string }[] = [
 ];
 
 const privacyPolicyUrl = "https://zenflashcards.app/privacy";
+const kanjidicUrl =
+  "https://www.edrdg.org/dokuwiki/doku.php?id=wiki_index.php_kanjidic_project";
+const dictionaryLicenseUrl = "https://www.edrdg.org/edrdg/licence.html";
 const termsOfUseUrl =
   "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 
@@ -113,6 +116,19 @@ export default function SettingsScreen() {
           destructive
           disabled={resetting}
           onPress={() => confirmReset(true)}
+        />
+      </SettingsGroup>
+      <SettingsGroup
+        title="Kanji meanings"
+        footer="English meanings from KANJIDIC2, © James William Breen and the Electronic Dictionary Research and Development Group. Zen’s extract is licensed under CC BY-SA 4.0."
+      >
+        <SettingsRow
+          title="KANJIDIC2"
+          onPress={() => void Linking.openURL(kanjidicUrl)}
+        />
+        <SettingsRow
+          title="Dictionary license"
+          onPress={() => void Linking.openURL(dictionaryLicenseUrl)}
         />
       </SettingsGroup>
       <SettingsGroup title="Legal"
