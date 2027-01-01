@@ -8,6 +8,13 @@
       "when": 1789192710199,
       "tag": "0000_v1",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798787190188,
+      "tag": "0001_daily_queue_size",
+      "breakpoints": true
     }
   ]
 }

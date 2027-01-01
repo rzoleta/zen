@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { format, isAfter, parse, setHours } from "date-fns";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useCalendars } from "expo-localization";
 import {
   Modal,
@@ -12,26 +12,31 @@ import {
 
 import { Text } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
-import { calendarWeeks } from "@/lib/review-activity";
+import {
+  calendarWeeks,
+  reviewActivity,
+  type ActivityLog,
+} from "@/lib/review-activity";
 import { currentStudyDay } from "@/domain/study";
 
 const CELL_SIZE = 15;
-const POPOVER_WIDTH = 220;
-const POPOVER_HEIGHT = 70;
+const POPOVER_WIDTH = 250;
+const POPOVER_HEIGHT = 100;
 const POPOVER_MARGIN = 12;
 
 type SelectedDay = {
   count: number;
+  completion?: string;
   date: Date;
   pageX: number;
   pageY: number;
 };
 
 export function Heatmap({
-  timestamps,
+  logs,
   endAt,
 }: {
-  timestamps: number[];
+  logs: ActivityLog[];
   endAt: number;
 }) {
   const theme = useTheme();
@@ -41,11 +46,7 @@ export function Heatmap({
   const [graphWidth, setGraphWidth] = useState(0);
   const [selectedDay, setSelectedDay] = useState<SelectedDay | null>(null);
   const [popoverVisible, setPopoverVisible] = useState(false);
-  const counts = timestamps.reduce<Record<string, number>>((all, timestamp) => {
-    const key = currentStudyDay(new Date(timestamp));
-    all[key] = (all[key] ?? 0) + 1;
-    return all;
-  }, {});
+  const activity = useMemo(() => reviewActivity(logs), [logs]);
   const today = dateFromStudyDay(currentStudyDay(new Date(endAt)));
   const weeks = calendarWeeks(today, (firstWeekday ?? 1) - 1);
 
@@ -71,7 +72,14 @@ export function Heatmap({
           <View key={weekIndex} className="gap-[5px]">
             {week.map((day) => {
               const key = currentStudyDay(day);
-              const count = counts[key] ?? 0;
+              const entry = activity.get(key);
+              const count = entry?.count ?? 0;
+              const total = entry?.total;
+              const reviewed = Math.min(entry?.cards.size ?? 0, total ?? 0);
+              const progress = total ? reviewed / total : 1;
+              const completion = total
+                ? `${reviewed} of ${total} cards (${Math.max(1, Math.floor((100 * reviewed) / total))}%)`
+                : undefined;
               const isFuture = isAfter(day, today);
               const isSelected =
                 popoverVisible && selectedDay
@@ -85,7 +93,7 @@ export function Heatmap({
               return (
                 <Pressable
                   key={key}
-                  accessibilityLabel={`${formatAccessibleDate(day)}: ${reviewCountLabel(count)}`}
+                  accessibilityLabel={`${formatAccessibleDate(day)}: ${reviewCountLabel(count)}${completion ? ", " + completion : ""}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
                   hitSlop={2}
@@ -93,6 +101,7 @@ export function Heatmap({
                     void Haptics.selectionAsync();
                     setSelectedDay({
                       count,
+                      completion,
                       date: day,
                       pageX: event.nativeEvent.pageX,
                       pageY: event.nativeEvent.pageY,
@@ -101,12 +110,20 @@ export function Heatmap({
                   }}
                   // Empty cells need to read against the grouped container,
                   // which is bg-secondary in dark mode.
-                  className={`h-[15px] w-[15px] rounded ${count > 0 ? "bg-primary" : "bg-accent"}`}
+                  className="h-[15px] w-[15px] overflow-hidden rounded bg-accent"
                   style={{
                     borderColor: isSelected ? theme.muted : "transparent",
                     borderWidth: isSelected ? 2 : 0,
                   }}
-                />
+                >
+                  {count > 0 && (
+                    <View
+                      pointerEvents="none"
+                      className="flex-1 bg-primary"
+                      style={{ opacity: (1 + Math.floor(progress * 4)) / 5 }}
+                    />
+                  )}
+                </Pressable>
               );
             })}
           </View>
@@ -145,6 +162,11 @@ export function Heatmap({
               <Text native className="text-center font-semibold">
                 {formatDisplayDate(selectedDay.date)}
               </Text>
+              {selectedDay.completion && (
+                <Text native className="text-center text-subhead">
+                  {selectedDay.completion}
+                </Text>
+              )}
               <Text native muted className="text-center text-subhead">
                 {reviewCountLabel(selectedDay.count)}
               </Text>

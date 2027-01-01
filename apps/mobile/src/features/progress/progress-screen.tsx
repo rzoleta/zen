@@ -48,7 +48,7 @@ export default function ProgressScreen() {
       </View>
       <Group title="Review activity">
         <View className="px-4 py-4">
-          <Heatmap timestamps={logs.map((log) => log.reviewedAt)} endAt={now} />
+          <Heatmap logs={logs} endAt={now} />
         </View>
       </Group>
       <Group title="Deck">
