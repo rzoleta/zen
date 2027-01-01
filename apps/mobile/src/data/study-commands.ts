@@ -113,6 +113,24 @@ export async function grade(
     .from(settings)
     .where(eq(settings.key, "leech_threshold"))
     .limit(1);
+  // Freeze the regular queue before the first grade changes it. Copy the
+  // snapshot onto each answer so undo and card resets can delete logs safely.
+  // A null snapshot means study began before this feature was installed.
+  const { start, end } = studyDayBounds(now);
+  const [first] = await database
+    .select({ size: reviewLog.dailyQueueSize })
+    .from(reviewLog)
+    .where(
+      and(
+        gte(reviewLog.reviewedAt, start.getTime()),
+        lt(reviewLog.reviewedAt, end.getTime()),
+      ),
+    )
+    .orderBy(asc(reviewLog.reviewedAt))
+    .limit(1);
+  const dailyQueueSize = first
+    ? first.size
+    : (await buildQueue(database, now)).length;
   const next = scheduleGrade(
     card,
     answer,
@@ -124,6 +142,7 @@ export async function grade(
     tx.insert(reviewLog)
       .values({
         cardId: wordId,
+        dailyQueueSize,
         rating: answer === "pass" ? Rating.Good : Rating.Again,
         previousCard: JSON.stringify(card),
         reviewedAt: now.getTime(),

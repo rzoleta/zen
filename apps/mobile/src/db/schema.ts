@@ -53,6 +53,7 @@ export const reviewLog = sqliteTable(
     rating: integer("rating").notNull(),
     previousCard: text("previous_card").notNull(),
     reviewedAt: integer("reviewed_at").notNull(),
+    dailyQueueSize: integer("daily_queue_size"),
     durationMs: integer("duration_ms").notNull(),
   },
   (table) => [

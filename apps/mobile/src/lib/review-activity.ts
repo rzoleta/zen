@@ -1,5 +1,36 @@
 import { addDays, setHours, startOfWeek, subWeeks } from "date-fns";
 
+import type { reviewLog } from "@/db/schema";
+import { currentStudyDay } from "@/domain/study";
+
+export type ActivityLog = Pick<
+  typeof reviewLog.$inferSelect,
+  "reviewedAt" | "cardId" | "dailyQueueSize"
+>;
+
+export function reviewActivity(logs: ActivityLog[]) {
+  const days = new Map<
+    string,
+    {
+      count: number;
+      cards: Set<number>;
+      total: number | null;
+    }
+  >();
+  for (const log of logs) {
+    const key = currentStudyDay(new Date(log.reviewedAt));
+    const day = days.get(key) ?? {
+      count: 0,
+      cards: new Set<number>(),
+      total: log.dailyQueueSize,
+    };
+    day.count++;
+    day.cards.add(log.cardId);
+    days.set(key, day);
+  }
+  return days;
+}
+
 const WEEK_COUNT = 24;
 
 export function calendarWeeks(today: Date, firstDay: number): Date[][] {
