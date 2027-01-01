@@ -1,4 +1,4 @@
-import { useAudioPlayer } from "expo-audio";
+import type { AudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
@@ -33,9 +33,11 @@ import {
   wordTextStyle,
 } from "@/features/review/components/review-word";
 import type { CardContent, JapaneseFont } from "@/hooks/use-settings";
+import { useReviewAudio } from "@/features/review/use-review-audio";
 import { useTheme } from "@/hooks/use-theme";
 
 interface ReviewCardProps {
+  audioPlayer: AudioPlayer;
   word: Word;
   font: JapaneseFont;
   autoplay: boolean;
@@ -54,9 +56,9 @@ const faceClassName =
 const sentenceTextStyle = { fontSize: 28, lineHeight: 44 };
 const swipeIntentThreshold = 20;
 const gradingThreshold = 85;
-const sentenceAutoplayDelayMs = 400;
 
 export function ReviewCard({
+  audioPlayer,
   word,
   font,
   autoplay,
@@ -83,9 +85,7 @@ export function ReviewCard({
   const sentenceSource = word.sentenceAudio
     ? audioAssets[word.sentenceAudio]
     : undefined;
-  const wordPlayer = useAudioPlayer(wordSource);
-  const sentencePlayer = useAudioPlayer(sentenceSource);
-  const [sentenceQueued, setSentenceQueued] = useState(false);
+  const playAudio = useReviewAudio(audioPlayer);
   useEffect(() => {
     if (!kanji) return;
     const subscription = BackHandler.addEventListener(
@@ -97,34 +97,6 @@ export function ReviewCard({
     );
     return () => subscription.remove();
   }, [kanji]);
-  const playWord = () => {
-    void wordPlayer.seekTo(0);
-    wordPlayer.play();
-  };
-  const playSentence = () => {
-    void sentencePlayer.seekTo(0);
-    sentencePlayer.play();
-  };
-  useEffect(() => {
-    if (!sentenceQueued) return;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    const subscription = wordPlayer.addListener(
-      "playbackStatusUpdate",
-      (status) => {
-        if (status.didJustFinish && !timeout) {
-          timeout = setTimeout(() => {
-            setSentenceQueued(false);
-            void sentencePlayer.seekTo(0);
-            sentencePlayer.play();
-          }, sentenceAutoplayDelayMs);
-        }
-      },
-    );
-    return () => {
-      subscription.remove();
-      clearTimeout(timeout);
-    };
-  }, [sentenceQueued, wordPlayer, sentencePlayer]);
   const frontGradeAppearance = swipeIntent
     ? gradeAppearance[swipeIntent]
     : null;
@@ -134,17 +106,13 @@ export function ReviewCard({
     rotation.value = withTiming(180, { duration: 430 });
     setRevealed(true);
     void Haptics.selectionAsync();
-    if (wordAudio) {
-      const shouldPlaySentence =
-        autoplaySentence && back !== "word" && !!sentenceSource;
-      if (autoplay && wordSource) {
-        setSentenceQueued(shouldPlaySentence);
-        playWord();
-      } else if (shouldPlaySentence) {
-        playSentence();
-      }
-    }
     onFlip();
+    if (wordAudio) {
+      const sentence =
+        autoplaySentence && back !== "word" ? sentenceSource : undefined;
+      if (autoplay && wordSource) playAudio(wordSource, sentence);
+      else if (sentence) playAudio(sentence);
+    }
   };
   const updateSwipeIntent = (intent: BinaryGrade | null) => {
     setSwipeIntent(intent);
@@ -334,10 +302,7 @@ export function ReviewCard({
                 {wordAudio ? (
                   <AudioButton
                     disabled={!wordSource}
-                    onPress={() => {
-                      setSentenceQueued(false);
-                      playWord();
-                    }}
+                    onPress={() => playAudio(wordSource)}
                   />
                 ) : null}
               </View>
@@ -366,10 +331,7 @@ export function ReviewCard({
                 {wordAudio ? (
                   <AudioButton
                     disabled={!sentenceSource}
-                    onPress={() => {
-                      setSentenceQueued(false);
-                      playSentence();
-                    }}
+                    onPress={() => playAudio(sentenceSource)}
                   />
                 ) : null}
               </View>

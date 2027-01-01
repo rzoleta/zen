@@ -17,7 +17,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { toast } from "sonner-native";
 import { State } from "ts-fsrs";
 
-import { audioAssets } from "@/assets/deck/audio-assets";
 import { ReviewCard } from "@/features/review/components/review-card";
 import { Text } from "@/components/ui";
 import { fetchWordDetail, wordQueryOptions } from "@/data/query/queries";
@@ -69,11 +68,9 @@ export default function ReviewScreen() {
   const currentId = current?.wordId ?? -1;
   const nextId = queue[1]?.wordId ?? -1;
   const detail = useQuery(wordQueryOptions(currentId)).data;
-  const nextDetail = useQuery(wordQueryOptions(nextId)).data;
-  const nextAudio = nextDetail?.words.wordAudio
-    ? audioAssets[nextDetail.words.wordAudio]
-    : undefined;
-  useAudioPlayer(nextAudio);
+  useQuery(wordQueryOptions(nextId));
+  // ReviewCard remounts after every grade, including retries of the same word.
+  const audioPlayer = useAudioPlayer();
   const initialized = useRef(false);
   const pendingGrades = useRef<Promise<void>>(Promise.resolve());
   const shownAt = useRef(0);
@@ -391,6 +388,7 @@ export default function ReviewScreen() {
           <ReviewCard
             key={`${current.wordId}-${answered}-${retryVersion}`}
             word={detail.words}
+            audioPlayer={audioPlayer}
             font={settings.jpFont}
             autoplay={settings.autoplay}
             autoplaySentence={settings.autoplaySentence}
