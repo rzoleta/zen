@@ -30,6 +30,7 @@ export function DeckBreakdown({
     (sum, status) => sum + (counts[status] ?? 0),
     0,
   );
+  const studied = total - (counts.new ?? 0);
   const segments = statuses.map((status, index) => ({
     status,
     length: total ? ((counts[status] ?? 0) / total) * circumference : 0,
@@ -66,7 +67,7 @@ export function DeckBreakdown({
         style={{ flex: 1 }}
         onLayout={(event) => setChartWidth(event.nativeEvent.layout.width)}
         accessible
-        accessibilityLabel={`Deck total: ${total} cards`}
+        accessibilityLabel={`Words studied: ${studied}`}
       >
         <Svg
           width={size}
@@ -106,7 +107,7 @@ export function DeckBreakdown({
             className="text-content-title font-semibold tabular-nums"
             maxFontSizeMultiplier={1.2}
           >
-            {total.toLocaleString()}
+            {studied.toLocaleString()}
           </Text>
           <Text
             native
@@ -114,7 +115,7 @@ export function DeckBreakdown({
             className="text-footnote"
             maxFontSizeMultiplier={1.2}
           >
-            cards
+            studied
           </Text>
         </View>
       </View>
