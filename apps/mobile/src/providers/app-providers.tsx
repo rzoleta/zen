@@ -10,6 +10,7 @@ import { Colors } from "@/constants/theme";
 import { queryClient } from "@/data/query/client";
 import { DatabaseProvider } from "@/db/client";
 import { useSettings } from "@/hooks/use-settings";
+import { ReviewActivitySync } from "@/widgets/review-activity-sync";
 
 const navThemes = {
   light: {
@@ -61,6 +62,7 @@ export function AppProviders({
         <ThemeProvider value={isDark ? navThemes.dark : navThemes.light}>
           <DatabaseProvider onSettled={onSettled}>
             <ThemeSync />
+            <ReviewActivitySync />
             {children}
             <Toaster
               theme={isDark ? "dark" : "light"}

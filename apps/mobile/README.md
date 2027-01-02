@@ -17,6 +17,19 @@ Zen targets iOS and Android only. `expo.platforms` excludes web so browser reque
 to Metro do not render the app or bundle SQLite's web worker. Restart Metro after
 changing the platform configuration.
 
+## Review Activity widget
+
+Use a native iOS build for the small and medium Home Screen widgets. Open Zen
+once after installation to load the widget layout and local review history.
+Then add **Zen → Review Activity** from the widget gallery. Tap either size to
+open Progress. Expo Go and Android can still run the app without the widget.
+
+For signed builds, provision `com.ryanzoleta.zen.ExpoWidgetsTarget` separately
+and enable the `group.com.ryanzoleta.zen` app group on both targets. Only daily
+shading levels and today's review count go into the shared container. Zen
+refreshes the timeline when reviews change and schedules the next two weeks
+of study-day boundaries so the calendar advances while the app is closed.
+
 ## Native settings and typography
 
 Settings shares its routes and persistence logic across platforms. The

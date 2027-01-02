@@ -8,15 +8,14 @@ export type ActivityLog = Pick<
   "reviewedAt" | "cardId" | "dailyQueueSize"
 >;
 
+type ActivityDay = {
+  count: number;
+  cards: Set<number>;
+  total: number | null;
+};
+
 export function reviewActivity(logs: ActivityLog[]) {
-  const days = new Map<
-    string,
-    {
-      count: number;
-      cards: Set<number>;
-      total: number | null;
-    }
-  >();
+  const days = new Map<string, ActivityDay>();
   for (const log of logs) {
     const key = currentStudyDay(new Date(log.reviewedAt));
     const day = days.get(key) ?? {
@@ -29,6 +28,16 @@ export function reviewActivity(logs: ActivityLog[]) {
     days.set(key, day);
   }
   return days;
+}
+
+export function activityCell(entry?: ActivityDay) {
+  const count = entry?.count ?? 0;
+  const total = entry?.total;
+  const reviewed = Math.min(entry?.cards.size ?? 0, total ?? 0);
+  // Logs from before daily queue sizes were recorded show as fully shaded.
+  const progress = total ? reviewed / total : 1;
+  const level = count ? 1 + Math.floor(progress * 4) : 0;
+  return { count, total, reviewed, level };
 }
 
 const WEEK_COUNT = 24;

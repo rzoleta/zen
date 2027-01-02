@@ -13,6 +13,7 @@ import {
 import { Text } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
 import {
+  activityCell,
   calendarWeeks,
   reviewActivity,
   type ActivityLog,
@@ -72,11 +73,9 @@ export function Heatmap({
           <View key={weekIndex} className="gap-[5px]">
             {week.map((day) => {
               const key = currentStudyDay(day);
-              const entry = activity.get(key);
-              const count = entry?.count ?? 0;
-              const total = entry?.total;
-              const reviewed = Math.min(entry?.cards.size ?? 0, total ?? 0);
-              const progress = total ? reviewed / total : 1;
+              const { count, total, reviewed, level } = activityCell(
+                activity.get(key),
+              );
               const completion = total
                 ? `${reviewed} of ${total} cards (${Math.max(1, Math.floor((100 * reviewed) / total))}%)`
                 : undefined;
@@ -120,7 +119,7 @@ export function Heatmap({
                     <View
                       pointerEvents="none"
                       className="flex-1 bg-primary"
-                      style={{ opacity: (1 + Math.floor(progress * 4)) / 5 }}
+                      style={{ opacity: level / 5 }}
                     />
                   )}
                 </Pressable>
